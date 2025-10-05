@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circula - AI Mission Assistant Demo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a, #1a1a2e, #16213e);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .title {
+            font-family: 'Orbitron', monospace;
+            font-size: 3rem;
+            font-weight: 900;
+            color: #00ffff;
+            text-shadow: 0 0 20px #00ffff;
+            margin-bottom: 10px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: rgba(0, 255, 255, 0.7);
+            font-weight: 300;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px #00ffff; }
+            to { text-shadow: 0 0 30px #00ffff, 0 0 40px #00ffff; }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .panel {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.1), rgba(0, 128, 255, 0.1));
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            backdrop-filter: blur(15px);
+            box-shadow: 
+                0 0 30px rgba(0, 255, 255, 0.2),
+                inset 0 0 30px rgba(0, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .panel:hover {
+            border-color: rgba(0, 255, 255, 0.5);
+            box-shadow: 
+                0 0 40px rgba(0, 255, 255, 0.3),
+                inset 0 0 40px rgba(0, 255, 255, 0.15);
+        }
+
+        .panel-title {
+            font-family: 'Orbitron', monospace;
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #00ff00;
+            box-shadow: 0 0 10px #00ff00;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        .metric-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+
+        .metric-value {
+            color: #00ffff;
+            font-weight: 600;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .button {
+            background: linear-gradient(45deg, rgba(0, 255, 255, 0.2), rgba(0, 128, 255, 0.2));
+            border: 1px solid rgba(0, 255, 255, 0.5);
+            color: #00ffff;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Orbitron', monospace;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            margin: 5px;
+            display: inline-block;
+        }
+
+        .button:hover {
+            background: linear-gradient(45deg, rgba(0, 255, 255, 0.3), rgba(0, 128, 255, 0.3));
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.4);
+        }
+
+        .demo-notice {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 140, 0, 0.1));
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .demo-notice h3 {
+            color: #ffd700;
+            font-family: 'Orbitron', monospace;
+            margin-bottom: 15px;
+        }
+
+        .features-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .feature-item {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .scan-line {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 2px;
+            height: 100vh;
+            background: linear-gradient(to bottom, transparent, #00ffff, transparent);
+            animation: scan 4s linear infinite;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .reactor-demo {
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.2), rgba(0, 128, 255, 0.1));
+            border: 2px solid rgba(0, 255, 255, 0.4);
+            border-radius: 50%;
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: rotate 10s linear infinite;
+            position: relative;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .reactor-core {
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #00ffff, #0080ff);
+            border-radius: 50%;
+            box-shadow: 0 0 30px #00ffff;
+            animation: pulse 2s infinite;
+        }
+
+        .setup-instructions {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .setup-instructions h4 {
+            color: #00ffff;
+            margin-bottom: 15px;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .setup-instructions ol {
+            padding-left: 20px;
+        }
+
+        .setup-instructions li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="scan-line"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1 class="title">CIRCULA</h1>
+            <p class="subtitle">AI Mission Assistant for Mars Waste Recycling</p>
+        </div>
+
+        <div class="demo-notice">
+            <h3>🎯 DEMO MODE - Static Preview</h3>
+            <p>This is a static preview of the Circula AI interface. For full functionality including voice commands, camera vision, and 3D reactor visualization, please follow the setup instructions below.</p>
+        </div>
+
+        <div class="grid">
+            <div class="panel">
+                <h3 class="panel-title">
+                    <div class="status-indicator"></div>
+                    MISSION DASHBOARD
+                </h3>
+                <div class="metric">
+                    <span class="metric-label">Mission Time</span>
+                    <span class="metric-value">SOL 247</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">System Status</span>
+                    <span class="metric-value">OPERATIONAL</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Energy Output</span>
+                    <span class="metric-value">3.2 kWh</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Efficiency</span>
+                    <span class="metric-value">87%</span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3 class="panel-title">
+                    🎤 VOICE INTERFACE
+                </h3>
+                <p style="margin-bottom: 15px;">Voice commands available:</p>
+                <div style="font-size: 0.9rem; line-height: 1.6;">
+                    • "Circula, system status report"<br>
+                    • "Circula, start waste processing"<br>
+                    • "Circula, show energy efficiency"<br>
+                    • "Circula, optimize reactor parameters"
+                </div>
+                <button class="button" onclick="alert('Voice interface requires full setup!')">Activate Voice</button>
+            </div>
+
+            <div class="panel">
+                <h3 class="panel-title">
+                    📷 CAMERA VISION
+                </h3>
+                <p style="margin-bottom: 15px;">Object detection capabilities:</p>
+                <div class="metric">
+                    <span class="metric-label">Detection Status</span>
+                    <span class="metric-value">READY</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Supported Materials</span>
+                    <span class="metric-value">4 TYPES</span>
+                </div>
+                <button class="button" onclick="alert('Camera vision requires full setup!')">Start Camera</button>
+            </div>
+
+            <div class="panel">
+                <h3 class="panel-title">
+                    🗑️ WASTE PROCESSOR
+                </h3>
+                <div class="metric">
+                    <span class="metric-label">Mass Input</span>
+                    <span class="metric-value">2.5 kg</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Material Type</span>
+                    <span class="metric-value">ORGANIC</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Moisture Content</span>
+                    <span class="metric-value">15%</span>
+                </div>
+                <button class="button" onclick="alert('Processing simulation requires full setup!')">Start Processing</button>
+            </div>
+
+            <div class="panel">
+                <h3 class="panel-title">
+                    ⚛️ PLASMA REACTOR
+                </h3>
+                <div class="reactor-demo">
+                    <div class="reactor-core"></div>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Reactor Temperature</span>
+                    <span class="metric-value">2847°C</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Containment Field</span>
+                    <span class="metric-value">STABLE</span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3 class="panel-title">
+                    🤖 CIRCULA AI
+                </h3>
+                <p style="margin-bottom: 15px; font-style: italic; color: rgba(0, 255, 255, 0.8);">
+                    "Greetings, astronaut. I am Circula, your AI mission assistant. All systems are nominal and ready for waste processing operations."
+                </p>
+                <button class="button" onclick="alert('AI chat requires full setup!')">Chat with Circula</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3 class="panel-title">🚀 FEATURES OVERVIEW</h3>
+            <div class="features-list">
+                <div class="feature-item">
+                    <div class="feature-icon">🎯</div>
+                    <h4>Mission Dashboard</h4>
+                    <p>Real-time status monitoring</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🎤</div>
+                    <h4>Voice Commands</h4>
+                    <p>Natural language interaction</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📷</div>
+                    <h4>Computer Vision</h4>
+                    <p>Object detection & analysis</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">⚛️</div>
+                    <h4>3D Reactor Model</h4>
+                    <p>Interactive visualization</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🤖</div>
+                    <h4>AI Personality</h4>
+                    <p>Conversational assistant</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📊</div>
+                    <h4>Data Analytics</h4>
+                    <p>Processing optimization</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="setup-instructions">
+            <h4>🛠️ Setup Instructions for Full Functionality</h4>
+            <ol>
+                <li><strong>Install Node.js:</strong> Download from <a href="https://nodejs.org/" style="color: #00ffff;">https://nodejs.org/</a> (version 16.0 or higher)</li>
+                <li><strong>Run Setup:</strong> Double-click <code>setup.bat</code> (Windows) or run <code>npm install</code> in terminal</li>
+                <li><strong>Start Application:</strong> Run <code>npm start</code> in the project directory</li>
+                <li><strong>Grant Permissions:</strong> Allow camera and microphone access when prompted</li>
+                <li><strong>Use Chrome:</strong> Recommended browser for best compatibility</li>
+            </ol>
+            <p style="margin-top: 15px; color: rgba(255, 255, 255, 0.7);">
+                <strong>Note:</strong> This demo shows the visual design only. The full application includes interactive 3D graphics, 
+                real-time voice processing, computer vision, and AI chat functionality.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Simple demo interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate status indicators
+            const indicators = document.querySelectorAll('.status-indicator');
+            indicators.forEach(indicator => {
+                setInterval(() => {
+                    indicator.style.background = indicator.style.background === 'rgb(255, 255, 0)' ? '#00ff00' : '#ffff00';
+                }, 3000);
+            });
+
+            // Update mission time
+            let sol = 247;
+            setInterval(() => {
+                sol += 0.01;
+                const solElement = document.querySelector('.metric-value');
+                if (solElement && solElement.textContent.includes('SOL')) {
+                    solElement.textContent = `SOL ${sol.toFixed(2)}`;
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
